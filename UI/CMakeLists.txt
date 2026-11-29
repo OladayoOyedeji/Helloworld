@@ -26,7 +26,7 @@ list(REMOVE_ITEM LOGIC_SOURCES
 add_library(logic_engine STATIC ${LOGIC_SOURCES})
 
 target_include_directories(logic_engine PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/../include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../src/include"
 )
 
 set(PROJECT_SOURCES
