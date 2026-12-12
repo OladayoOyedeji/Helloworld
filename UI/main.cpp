@@ -5,7 +5,7 @@
 #include <iostream>
 
 #include "projectserializer.h"
-
+ 
 #include <QApplication>
 
 int main(int argc, char *argv[])
