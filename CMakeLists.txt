@@ -24,7 +24,7 @@ list(REMOVE_ITEM LOGIC_SOURCES
 )
 
 add_library(logic_engine STATIC ${LOGIC_SOURCES})
-
+target_link_libraries(logic_engine PRIVATE Qt${QT_VERSION_MAJOR}::Platform)
 target_include_directories(logic_engine PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/backend/include"
 )
