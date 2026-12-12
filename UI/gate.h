@@ -5,6 +5,8 @@
 #include <vector>
 #include <iostream>
 
+#include <QString>
+
 class Component;
 
 namespace gui
@@ -14,13 +16,14 @@ namespace gui
     class Gate : public Circuit
     {
     public:
-        virtual ~Gate() = default;
+        virtual ~Gate();
 
         double getX();
         double getY();
 
         const std::vector<Port*>& getInputPorts() const;
         const std::vector<Port*>& getOutputPorts() const;
+        virtual QString getType() const = 0;
 
         ComponentId getComponentId() const;
         void setComponentId(ComponentId component);

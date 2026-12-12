@@ -49,6 +49,10 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         UI/spritesheet.h UI/spritesheet.cpp
 	UI/circuitcontroller.h UI/circuitcontroller.cpp
         UI/camera.h UI/camera.cpp
+        UI/camera.h UI/camera.cpp
+        UI/projectserializer.h
+        UI/projectserializer.cpp
+        UI/customgate.h UI/customgate.cpp
     )
 
 # Define target properties for Android with Qt 6 as:

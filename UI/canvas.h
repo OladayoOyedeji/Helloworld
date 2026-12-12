@@ -40,8 +40,16 @@
 #include <QMouseEvent>
 #include <QWheelEvent>
 #include <QKeyEvent>
+#include <QFocusEvent>
 #include <QTimer>
 #include <QCursor>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QStringList>
+#include <QDebug>
+#include <memory>
 
 #include <cmath>
 #include <algorithm>
@@ -69,6 +77,21 @@ namespace gui
     class Wire;
     class Port;
 
+    enum class PlacementTool
+    {
+        Select,
+        And,
+        Or,
+        Not,
+        Nand,
+        Nor,
+        Xor,
+        Xnor,
+        Input,
+        Output,
+        Custom
+    };
+
     class Canvas : public QOpenGLWidget,
                    protected QOpenGLFunctions
     {
@@ -83,7 +106,12 @@ namespace gui
          *
          * @param parent Parent QWidget
          */
-        Canvas(QWidget * parent = NULL);
+        Canvas(ProjectController& controller,
+               CircuitLayout& layout,
+               CircuitId circuitId,
+               QWidget* parent = nullptr);
+
+        ~Canvas() override;
 
         /**
          * @brief Draws the workspace grid
@@ -141,6 +169,16 @@ namespace gui
         bool inputOccupied(Port*) const;
 
         void refreshSimulation();
+
+        QJsonObject serialize() const;
+        bool deserialize(const QJsonObject& projectData);
+
+        bool clearCircuit();
+
+        int getCircuitInputCount() const;
+        int getCircuitOutputCount() const;
+
+        void setCustomPlacementTool(CircuitId id, const QString& name, int inputs, int outputs);
         
     protected:
         void initializeGL() override;
@@ -237,6 +275,11 @@ namespace gui
         void keyPressEvent(QKeyEvent *event) override;
         void keyReleaseEvent(QKeyEvent *event) override;
 
+        void focusOutEvent(QFocusEvent* event) override;
+
+    public slots:
+        void setPlacementTool(PlacementTool tool);
+
     private:
         Spritesheet spriteSheet;
 
@@ -259,16 +302,26 @@ namespace gui
         bool sPressed = false;
         bool dPressed = false;
 
-        Port *wireStart = NULL;
+        Port *wireStart = nullptr;
         bool drawingWire = false;
         
         std::vector<Gate*> gates;
         std::vector<Wire*> wires;
 
-        ProjectController projectController;
-        CircuitLayout circuitLayout;
+        ProjectController& projectController;
+        CircuitLayout& circuitLayout;
         std::unique_ptr<EditorController> editorController;
 
-        // PlacementTool activeTool = PlacementTool::Select;
+        PlacementTool activeTool = PlacementTool::Select;
+
+        void drawGatePreview(QPainter &painter);
+        void cancelPlacement();
+
+        CircuitId customCircuitId{0};
+
+        QString customCircuitName;
+
+        int customInputs = 0;
+        int customOutputs = 0;
     };
  }
