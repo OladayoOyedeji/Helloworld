@@ -1,10 +1,26 @@
 name: Build and Deploy Wasm
+
 on:
   push:
     branches: [main]
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure tests
+        run: cmake -S unit_test -B build-tests -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build tests
+        run: cmake --build build-tests --parallel
+
+      - name: Run tests
+        run: ctest --test-dir build-tests --output-on-failure
+
   build-and-deploy:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,7 +28,7 @@ jobs:
       - name: Install Qt for WebAssembly
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.10.2'
+          version: '6.7.3'
           target: 'wasm'
           arch: 'wasm_singlethread'
 
@@ -23,8 +39,8 @@ jobs:
         run: |
           git clone https://github.com/emscripten-core/emsdk.git
           cd emsdk
-          ./emsdk install 4.0.7
-          ./emsdk activate 4.0.7
+          ./emsdk install 3.1.50
+          ./emsdk activate 3.1.50
           echo "EMSDK=$PWD" >> $GITHUB_ENV
           echo "$PWD/upstream/emscripten" >> $GITHUB_PATH
 
@@ -32,9 +48,6 @@ jobs:
         run: |
           qt-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel 2
-
-      - name: List build output
-        run: find build -maxdepth 2 -type f \( -name "*.html" -o -name "*.js" -o -name "*.wasm" -o -name "*.svg" \)
 
       - name: Prepare deploy folder
         run: |
@@ -44,10 +57,10 @@ jobs:
           cp build/Logisimp.wasm deploy/
           cp build/qtloader.js deploy/ 2>/dev/null || true
           cp build/qtlogo.svg deploy/ 2>/dev/null || true
-          printf '/*\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n' > deploy/_headers
 
       - name: Deploy to Netlify
-        run: npx netlify-cli deploy --dir=deploy --prod --no-build --site ${{ secrets.NETLIFY_SITE_ID }}
+        run: npx netlify-cli deploy --dir=deploy --prod --no-build
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
           
