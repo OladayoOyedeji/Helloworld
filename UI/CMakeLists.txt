@@ -52,9 +52,9 @@ set_target_properties(Logisimp PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
-if(EMSCRIPTEN)
-    target_compile_options(Logisimp PRIVATE -Os)
-    target_link_options(Logisimp PRIVATE -Os)
-endif()
+# if(EMSCRIPTEN)
+#     target_compile_options(Logisimp PRIVATE -Os)
+#     target_link_options(Logisimp PRIVATE -Os)
+# endif()
 
 qt_finalize_executable(Logisimp)
