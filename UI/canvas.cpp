@@ -20,7 +20,7 @@ namespace gui
                CircuitId circuitId,
                QWidget* parent)
         : QOpenGLWidget(parent),
-          spriteSheet(":/resources/Logisimp-spritesheet.png"),
+          spriteSheet("/resources/Logisimp-spritesheet.png"),
           projectController(controller),
           circuitLayout(layout)
     {
